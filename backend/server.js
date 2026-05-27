@@ -35,6 +35,11 @@ app.use(
       // Allow non-browser tools (like Postman) where origin may be undefined
       if (!origin) return callback(null, true);
 
+      // Allow Vercel deployment domains for beginner-friendly deployments
+      if (origin.endsWith(".vercel.app")) {
+        return callback(null, true);
+      }
+
       if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
