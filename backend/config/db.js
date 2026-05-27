@@ -7,14 +7,14 @@
  * that knows how to talk to that cabinet using JavaScript.
  */
 
-const dns = require("dns");
 const mongoose = require("mongoose");
-
-// Some networks fail SRV lookups on the default DNS; Atlas needs SRV for mongodb+srv://
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const connectDB = async () => {
   try {
+    if (!process.env.MONGODB_URI) {
+      throw new Error("MONGODB_URI is missing. Add it in environment variables.");
+    }
+
     // mongoose.connect() opens a persistent connection to MongoDB
     const conn = await mongoose.connect(process.env.MONGODB_URI);
     console.log(`MongoDB connected: ${conn.connection.host}`);
