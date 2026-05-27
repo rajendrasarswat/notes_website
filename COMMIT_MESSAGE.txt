@@ -1,0 +1,4 @@
+Initial MERN notes app
+
+Minimal React + Express + MongoDB notes app with beginner-friendly structure and walkthrough README.
+
