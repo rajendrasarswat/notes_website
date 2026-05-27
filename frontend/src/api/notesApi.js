@@ -11,7 +11,12 @@
  * fetch() is the browser's built-in way to make HTTP requests.
  */
 
-const API_URL = "/api/notes";
+// In production, Vercel needs the full backend URL.
+// Example: VITE_API_BASE_URL=https://your-backend.onrender.com
+// In local development, fallback to localhost backend.
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+const API_URL = `${API_BASE_URL}/api/notes`;
 
 export async function fetchNotes() {
   const response = await fetch(API_URL);

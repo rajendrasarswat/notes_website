@@ -17,11 +17,32 @@ const noteRoutes = require("./routes/noteRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const FRONTEND_URL = process.env.FRONTEND_URL || "";
 
 // --- Middleware (runs on EVERY request before routes) ---
 
-// cors: allows our React app (different port) to call this API
-app.use(cors());
+// cors: allows browser apps from approved origins to call this API
+// Local dev usually uses http://localhost:5173
+// Production uses FRONTEND_URL (your Vercel URL)
+const allowedOrigins = ["http://localhost:5173"];
+if (FRONTEND_URL) {
+  allowedOrigins.push(FRONTEND_URL);
+}
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow non-browser tools (like Postman) where origin may be undefined
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
+  })
+);
 
 // express.json: parses incoming JSON bodies (from POST requests)
 app.use(express.json());
