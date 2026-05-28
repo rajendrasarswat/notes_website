@@ -11,6 +11,7 @@
  */
 
 const express = require("express");
+const { protect } = require("../middleware/authMiddleware");
 const {
   getNotes,
   createNote,
@@ -21,8 +22,8 @@ const router = express.Router();
 
 // All routes in this file are prefixed with /api/notes (see server.js)
 
-router.get("/", getNotes); // GET /api/notes
-router.post("/", createNote); // POST /api/notes
-router.delete("/:id", deleteNote); // DELETE /api/notes/:id
+router.get("/", protect, getNotes); // GET /api/notes
+router.post("/", protect, createNote); // POST /api/notes
+router.delete("/:id", protect, deleteNote); // DELETE /api/notes/:id
 
 module.exports = router;

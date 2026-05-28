@@ -14,6 +14,7 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
 const noteRoutes = require("./routes/noteRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -61,6 +62,7 @@ app.get("/", (req, res) => {
 
 // Mount note routes under /api/notes
 app.use("/api/notes", noteRoutes);
+app.use("/api/auth", authRoutes);
 
 // --- Start server ---
 

@@ -8,11 +8,21 @@
  */
 
 const mongoose = require("mongoose");
+const dns = require("dns");
 
 const connectDB = async () => {
   try {
+    // Optional local fix: some ISPs block Atlas SRV DNS lookups.
+    // Keep this OFF in cloud unless needed.
+    if (process.env.FORCE_GOOGLE_DNS === "true") {
+      dns.setServers(["8.8.8.8", "8.8.4.4"]);
+    }
+
     if (!process.env.MONGODB_URI) {
       throw new Error("MONGODB_URI is missing. Add it in environment variables.");
+    }
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is missing. Add it in environment variables.");
     }
 
     // mongoose.connect() opens a persistent connection to MongoDB

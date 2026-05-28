@@ -18,6 +18,24 @@
   color: #555;
 }
 
+.user-bar {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+  color: #444;
+}
+
+.user-bar button {
+  padding: 0.3rem 0.7rem;
+  background: #333;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
 .error {
   background: #ffe0e0;
   color: #a00;
@@ -29,6 +47,53 @@
 .loading {
   text-align: center;
   color: #666;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.auth-form h2 {
+  margin: 0 0 0.25rem;
+}
+
+.auth-form input,
+.auth-form button {
+  padding: 0.75rem;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.auth-form input {
+  border: 1px solid #ddd;
+}
+
+.auth-form button {
+  background: #2f9e44;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.auth-switch {
+  text-align: center;
+  color: #555;
+  margin-bottom: 2rem;
+}
+
+.link-button {
+  border: none;
+  background: transparent;
+  color: #4361ee;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 .note-form {

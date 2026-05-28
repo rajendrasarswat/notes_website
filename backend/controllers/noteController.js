@@ -16,7 +16,7 @@ const Note = require("../models/Note");
 // GET all notes
 const getNotes = async (req, res) => {
   try {
-    const notes = await Note.find().sort({ createdAt: -1 }); // newest first
+    const notes = await Note.find({ user: req.user.id }).sort({ createdAt: -1 }); // newest first
     res.json(notes); // send JSON back to the client
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch notes" });
@@ -32,7 +32,7 @@ const createNote = async (req, res) => {
       return res.status(400).json({ message: "Title is required" });
     }
 
-    const note = await Note.create({ title, content });
+    const note = await Note.create({ title, content, user: req.user.id });
     res.status(201).json(note); // 201 = "created successfully"
   } catch (error) {
     res.status(500).json({ message: "Failed to create note" });
@@ -42,7 +42,10 @@ const createNote = async (req, res) => {
 // DELETE a note by its MongoDB _id
 const deleteNote = async (req, res) => {
   try {
-    const note = await Note.findByIdAndDelete(req.params.id);
+    const note = await Note.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user.id,
+    });
 
     if (!note) {
       return res.status(404).json({ message: "Note not found" });

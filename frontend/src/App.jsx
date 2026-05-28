@@ -19,19 +19,71 @@
 import { useState, useEffect } from "react";
 import NoteForm from "./components/NoteForm";
 import NoteList from "./components/NoteList";
+import AuthForm from "./components/AuthForm";
 import { fetchNotes, addNote, removeNote } from "./api/notesApi";
+import { signupUser, loginUser } from "./api/authApi";
 import "./App.css";
 
 function App() {
   // --- STATE: data that drives what the user sees ---
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [authLoading, setAuthLoading] = useState(false);
   const [error, setError] = useState("");
+  const [authMode, setAuthMode] = useState("login");
+  const [userEmail, setUserEmail] = useState(localStorage.getItem("userEmail") || "");
+  const [token, setToken] = useState(localStorage.getItem("token") || "");
 
   // --- LOAD NOTES when app first opens ---
   useEffect(() => {
-    loadNotes();
-  }, []); // empty [] = run once on mount
+    if (token) {
+      loadNotes();
+    } else {
+      setLoading(false);
+    }
+  }, [token]);
+
+  function saveAuth(data) {
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("userEmail", data.user.email);
+    setToken(data.token);
+    setUserEmail(data.user.email);
+  }
+
+  async function handleSignup(email, password) {
+    try {
+      setAuthLoading(true);
+      setError("");
+      const data = await signupUser(email, password);
+      saveAuth(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function handleLogin(email, password) {
+    try {
+      setAuthLoading(true);
+      setError("");
+      const data = await loginUser(email, password);
+      saveAuth(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  function handleLogout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("userEmail");
+    setToken("");
+    setUserEmail("");
+    setNotes([]);
+    setAuthMode("login");
+  }
 
   async function loadNotes() {
     try {
@@ -73,16 +125,44 @@ function App() {
       <header className="app-header">
         <h1>Notes App</h1>
         <p>A simple MERN stack demo</p>
+        {token && (
+          <div className="user-bar">
+            <span>Logged in as: {userEmail}</span>
+            <button onClick={handleLogout}>Logout</button>
+          </div>
+        )}
       </header>
 
       {error && <div className="error">{error}</div>}
 
-      <NoteForm onAddNote={handleAddNote} />
-
-      {loading ? (
-        <p className="loading">Loading notes...</p>
+      {!token ? (
+        <>
+          <AuthForm
+            mode={authMode}
+            onSubmit={authMode === "signup" ? handleSignup : handleLogin}
+            loading={authLoading}
+          />
+          <p className="auth-switch">
+            {authMode === "signup" ? "Already have an account?" : "No account yet?"}{" "}
+            <button
+              className="link-button"
+              onClick={() =>
+                setAuthMode((prev) => (prev === "signup" ? "login" : "signup"))
+              }
+            >
+              {authMode === "signup" ? "Login" : "Sign up"}
+            </button>
+          </p>
+        </>
       ) : (
-        <NoteList notes={notes} onDeleteNote={handleDeleteNote} />
+        <>
+          <NoteForm onAddNote={handleAddNote} />
+          {loading ? (
+            <p className="loading">Loading notes...</p>
+          ) : (
+            <NoteList notes={notes} onDeleteNote={handleDeleteNote} />
+          )}
+        </>
       )}
     </div>
   );
